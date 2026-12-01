@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>2027학년도 서진여자고등학교 신입생 합격자 조회</title>
+<style>
+  :root{
+    --ink:#1d2433; --muted:#5d6678; --line:#dfe3ea; --bg:#f4f6f9;
+    --brand:#1f3a68; --brand-2:#2c5296; --ok:#1d7a52; --ok-bg:#eaf6f0; --warn:#a2401f; --warn-bg:#fbefea;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;
+       color:var(--ink);background:var(--bg);min-height:100vh;display:flex;justify-content:center;
+       padding:32px 16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{width:100%;max-width:440px}
+  header{text-align:center;margin-bottom:22px}
+  .eyebrow{display:inline-block;font-size:13px;letter-spacing:.08em;color:var(--brand-2);font-weight:700;
+           border:1px solid #c9d5ea;background:#fff;border-radius:999px;padding:4px 12px;margin-bottom:12px}
+  h1{font-size:24px;margin:0 0 6px;letter-spacing:-.02em;color:var(--brand)}
+  header p{margin:0;color:var(--muted);font-size:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;
+        box-shadow:0 6px 24px rgba(31,58,104,.06)}
+  label{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
+  .field{margin-bottom:16px}
+  select,input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #cdd3dd;
+               border-radius:10px;background:#fff;color:var(--ink);outline:none;transition:border-color .15s, box-shadow .15s}
+  select:focus,input:focus{border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(44,82,150,.15)}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:5px}
+  button{width:100%;font:inherit;font-size:16px;font-weight:700;color:#fff;background:var(--brand);
+         border:0;border-radius:10px;padding:14px;cursor:pointer;margin-top:4px;transition:background .15s}
+  button:hover{background:var(--brand-2)}
+  button:disabled{opacity:.6;cursor:wait}
+  .result{margin-top:18px;border-radius:12px;padding:18px;display:none}
+  .result.show{display:block;animation:rise .25s ease-out}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .result.ok{background:var(--ok-bg);border:1px solid #bfe3cf}
+  .result.no{background:var(--warn-bg);border:1px solid #f0cdbf;color:var(--warn);font-size:14.5px}
+  .result.err{background:#f3f4f6;border:1px solid var(--line);font-size:14.5px}
+  .badge{display:inline-block;background:var(--ok);color:#fff;font-weight:800;font-size:15px;
+         border-radius:8px;padding:4px 12px;margin-bottom:10px}
+  .congrats{font-size:18px;font-weight:800;margin:0 0 12px;color:var(--ok)}
+  dl{margin:0;display:grid;grid-template-columns:84px 1fr;row-gap:6px;font-size:14.5px}
+  dt{color:var(--muted)} dd{margin:0;font-weight:600}
+  .notice{margin-top:14px;padding-top:12px;border-top:1px dashed #bfe3cf;font-size:13.5px;color:#2d4a3c}
+  .nt-lead{margin:0 0 10px;font-size:14px;color:var(--ink)}
+  .nt{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+  .nt li{display:grid;grid-template-columns:64px 1fr;gap:8px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+  .nt li span{color:var(--muted);font-weight:700}
+  .nt li b{color:var(--warn)}
+  .nt a{color:var(--brand-2);word-break:break-all}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">2027학년도 신입생 전형</span>
+    <h1>서진여자고등학교<br>합격자 조회</h1>
+    <p>출신 중학교, 이름, 생년월일을 입력해 주세요.</p>
+  </header>
+
+  <main class="card">
+    <form id="f" autocomplete="off" novalidate>
+      <div class="field">
+        <label for="school">출신 중학교</label>
+        <select id="school" required><option value="">중학교를 선택하세요</option></select>
+      </div>
+      <div class="field">
+        <label for="name">이름</label>
+        <input id="name" type="text" placeholder="예: 홍길동" required>
+      </div>
+      <div class="field">
+        <label for="birth">생년월일 (8자리)</label>
+        <input id="birth" type="text" inputmode="numeric" maxlength="10" placeholder="예: 20110419" required>
+        <div class="hint">원서에 적은 생년월일을 숫자 8자리로 입력하세요.</div>
+      </div>
+      <button id="btn" type="submit">조회하기</button>
+    </form>
+    <div id="out" class="result" role="status" aria-live="polite"></div>
+  </main>
+
+  <footer>입력하신 정보는 이 화면에서만 확인용으로 쓰이며 서버로 전송되지 않습니다.</footer>
+</div>
+
+<script>
+/* ===== 학교에서 수정할 수 있는 안내 문구 ===== */
+const NOTICE = `
+  <p class="nt-lead">본교에 합격한 신입생은 <b>등록원</b>을 기한 내 꼭 제출하기 바랍니다.</p>
+  <ol class="nt">
+    <li><span>제출기간</span><div><b>2026. 12. 4.(금) ~ 12. 9.(수) 16:30까지</b></div></li>
+    <li><span>제출서류</span><div>등록원</div></li>
+    <li><span>제출처</span><div>서진여고 교무기획부</div></li>
+    <li><span>제출방법</span><div>공문시행, 방문접수, 팩스접수, 우편접수 중 선택 가능</div></li>
+    <li><span>문의처</span><div>본교 교무실 <a href="tel:0626101600">062-610-1600</a> (FAX : 062-672-0335)</div></li>
+    <li><span>서식</span><div>본교 누리집(<a href="https://seojin.jge.hs.kr/" target="_blank" rel="noopener">seojin.jge.hs.kr</a> 또는 <a href="https://nseojin.jge.hs.kr" target="_blank" rel="noopener">nseojin.jge.hs.kr</a>) → 학과안내(신입생모집) → 서식다운로드 → 신입생 합격자 제출서류</div></li>
+    <li><span>추가모집</span><div>추후 서진여자고등학교 공문에 의해 시행</div></li>
+    <li><span>기타</span><div>체육복·교복 공동구매 및 신입생 오리엔테이션 일정은 서진여자고등학교 누리집 게시 및 학생 개인별 문자메시지로 안내 예정</div></li>
+  </ol>`;
+const CONTACT = "조회가 되지 않으면 본교 교무실(062-610-1600)로 문의해 주세요.";
+/* ============================================ */
+
+const SALT = "dLRwY5Y1BokrEktqj/1c/A==", ITER = 200000;
+const DATA = {"83eb324f1adb656f1681bb821dfbf3b8a13dbbc34d43dfeb51e0a95fbaa01e72": "KGT4NG7rnqCS3rj9.tpzssvDpWqwYZ/xeuRSkX3LL77/vuOQKZCS/YyYJRJ8JfICyteKNay+CO/bvwNRmD8HO3lkCqBcFZo2ZWZVF0i4/j3pirvB5bsyQc5cTrGdb0xisJPzRsOLMj9Gy3SQ09ynT4lPQzFWU", "e0e30d214cfc9888db67cbfe0d0b157f8dd56fd90176dfabda8c61d8f7c2845f": "OZDon3vJNPrDDkFh.bTo1b3qaLtOhT554vTHWD37QXs2jSyc02SerO1qDIAUS8OtWV83x0kRHflx5srjnrFU9ghDt7ZBQVe9chGpsZkNXQwJgFhAaT4aLMjxPSVnKJNIybbHpABNuBJ6hcyyvFAQ7U5b9Qylb1/Py136K", "375b4626bf69866b560abec48c8de1230b370f97ebe1dae832c6e1250d704882": "fkWm54F3K5qxt31J.iYrOfgHQ0sbPp73IZF7zg9ZGi2+un9XhFdHlclZ97OTmPMx1/gaQNAD5p7m1BYDhz5khZoohst+hXCacQN6qkaC5U65G/yuPLu069CFNdr9G0fkiRPCAn8xPxMxYVmCKpzgn2z9wlv4DbS6ZO9dI", "db36b3dc3d9c6f968c914cba9bfe27c660b792d6a886b6e89500e2edbc190d89": "6ex+KsiXOU3cy6Iy.Ad5+xVl97934ySsEBXgGrDv2QUXm9H7+cqyYzo5wOALoCMeeJWiYZQ2nS9h9GrYK7TC3N+bwH/QlP8V40xiW+erZGJmwZmYtzHp0zWrWPmW/Enh2SIUuGoa6UQa2fIb6Jw98PdJzHqYt", "ac5f71384d0866a90b3cf54c56a40adc2df2c636adf783de2de2fce3f71792e7": "FoYhncEAiFh6Es+T.PA2Wpa3HsbErg76xfOgjy5pBC5U8VpecFkNjBBBgIe+pypIimXfDITJLfG2J6BL8SxxuhB4N9cwpk46ulV/vBofzZtqM5uWejTxfv0afRyiPuj1HrRdxYDcRlhiagWtqtQChx0Ru7sjS", "8a4103dc8b7d26ebb7b4e663da9f56214cd4ba75e0a9288c293f23477fd059cf": "eAokDzdeCNYLSP6I.Co+q8AyOjTMwLF9AE0odBNB9hTGpzE6nLIQb/wHUwccrKcDmIgkM39VkPgRiV6LkmTusFKekh39lrF+H+YA48kxNkjlqVPbgYHG4PyyAjZ+DEabxLKiLmc3lQH+Ok/YY40Nx", "24128e860fb4ff39923d843297349990d34acc9c5975084af4d071b54f2a7559": "iBUhD/BRUbRlv+N2.Z701rOruNopZsO/R9666Rmy03DxnGzt3dvj8lbGRrGV4gBe1XGoL1zJDQYWa/ek4154y4ntzr9NjAOynWteDDYTsqgj//lyOUJo+7nnLrVZKxlszG4J7XffITObXoppRbEII", "53912bdfde56db2978a57f5755e389b5ea86664d48001f01c3222041a3196209": "uWHgkf/oqjUAiWB3.eU53DfjouMaGcMru+aI3WOJPj2d2elsYJ/kvXGDpVehpLts8MgNxsEqosRcN0h9wVXAQw1DnN7C+4WLhzwn8tVay8f4GVCzubimUjV5l04NlZhFaA12ckDzt+Cxb+eD8DW0W", "2454d16d707446887cc7f3fba6a73271bf66e9649cd0531d22bbc2d9ba9b70d6": "UET5SCo+JXuRRtWn.k7o5UWt02sKGz/Eu1bjpaxsFIEqDhLSdc5ifBSq3+HCProgYERB/vBszTAANAq/9qZ0AsK2+Stn0UM7n+BFvZoULkVynYgTCf93AXP0Jl5j68pBABSHSgf0kuEJkWTEXiWV3", "29108357a7acac80eb3dbe2413b3e4fc3ea81a23c9ec119afdc3789abe27e6a2": "+TpkjIkJ2yHjOAFo.womfLNgvupMpqV7MhUdreshROUt8BiBOeBBB61clUXZP5m7KCRxeP5/3karyW3D53M/6lW2eAOCnZHXTpD6X5iC55sr+yS7owgTXIHVXSQ/cCHmogI8WIz6peM6Ka+2T618o", "6ea4ed80efd37e8dc96494fa9f313712b5c79c9c43ff66e9734891cc77b05852": "s8Nvsl1jlYVLaoU/.S2o41Rhg90eNrioFCYM1IuGm4qOlPcFYpzXGKms4g/XAVx1im1PgEk4FwNQhn2Ad+9PdmP7UaQMKUew5QsuQeWtaBJb2218EodP52a5LzDILAVwn+3JtWJE8utgDdLivY03/", "18da922863ae41f567e8997f4ada9dbb6ebadcd9e67c4ee0c940e197ec7d0271": "G0OaBRTxvswBJUmN.bQQS+orjNGbOrP1XYd2hBa/dYhFqZ7tpHCEPRfPPkMMED19146cXROYn3/6PncAhjCJADQGuDm4MX6QumVC4cxJNitAhgu896JXy4knSdSxhhvmnXL3nmZC7tecfXwtHaMUT", "90cf942000cf07729966853152b5337dca48a4bcd08539cf3bdc72784f48aa39": "ezn5/H3mEMh0TCsI.uMSmfYXWR6ME5G7AhYoaoPjRAdXJvHqcx48UeX4K1W9F90yUesWdBPYSK+Bkiy4YqIX1P6GnFdl42a6XkfKviPsjBhtvW+p6Ke4qpDp29TBm2CNGfC2L7kyDauZOWDja1IK+", "cd5d5ed152dc7a270fec6737ec7a5fb061cf929e83208dc94ecefb6d1d7c2e2f": "babW/sBXm1GvE+Yt.BdzYX2mGb/vNhWO6tcG75FxGjkq3O7qGDc9836RHfiFrqN+UWajSetCLdXqbSc407cswU01ZL0333HRUVZ6AFpFRZtZlECzBfxPKaEXAK0oHpSBVQwo8MiABrUwz7DUNenH1", "bb55552561b1e02dbef5f74957c23767157677bcc670ff6b745b2901a330d540": "uCx1AbAxu6VaarOw.lwCDbeq4r4cH2nJwdmj1PKL4uCydIKEQMS4+wcZ4o6eFwDJO4+8fbR8KPlXa04Vd7LOAssr6GFd8Mk0PjRyjNILT8MI8ZCml4o2pKzhDOuJcT17kN9KM9HjwjOqHExPgBbXa", "c82556d8320956c00683b945cd8a40ded9b755c9e5be2b73d34a098488997938": "LcA6eOmxOxsuCGgh.koIeFT80RYc4GfldAs9ZZcJpjuhMdCxKOoOpK3QE5fumanEt8M88SYafbq9Gk98rDASCkr+rykMF1n1g4sceBlUdSfVsFklNHFyJ90iA8FS+XQ2xy1I58nzw8iC19ql4RQ2o", "73498e5b57f7bf7db11b875395fee98124f439a532e0e57d70e350f319d8b577": "6OkoGU03RozwxCw4.B4VZo876L584yelpBkrB6/tmocG+Z9384ZaKdTxJHXJtU+AVVVd5iFd2kJTvGa90yF9dVl7977mqQubWQmCApRoBRV/2Ipr0idqx+mYpNJuiyEJtQ/4umWJES9wm3ZQK2KyX", "4aaadd09af1050cf161cf6c9e28a743f46d254cff4b3927545ecf926c0aea41a": "hyJZVaAt5zpvYBkg.ptgKeDYSBfo9mTDTqM3PeNkeKYpfJovQYx9iO2p7Lvq2p0E8T8AnsnPmZvoPtZYHEQPWWNE4bGH3RsWN9bt82ObGC2fDztvG6nnQuzJioF7XARf5OVjqxyzBuw6mCV8BreFk", "fa1382d676c5b4afb632948308f7c94a5bc9557f8fe2add603584f3a92918f5e": "NSp9jX8NlHGs6hA/.EZpyS8PVURxa943aJvsKo0xBB3pEBZYlZ7my5hjNK5VqdDKJlmi/qHK4KIEJDc7oWK3oUYnQ1IJ4qC8kgCLV3jFtPChpLdm7OAOzbjLBxnYk6L2qoqZscVuH9ACVGydDmsqw", "1b259ddb69a9598611b6703e82b383b43bbf63689a73451fcec6f871f4a2fe41": "kXRhwF8aTbRvlKYV.R1aSDYJfwHJB5q8hkdVv3FIcECwRY6PvzRznPpLO8i9t+aiAf1hW+imgX6bdX3Drmwd4Sk+t+1+Pu30yIqebzzmbBXKEQpkwZGyHkfhw5dYWAoYeeut5KMfPoIari+IDK/ct", "9f59857fad847088ab7f6c33651a6b8df7414fbc28b1f1e84c8ff7dd2746d1df": "EamnUo1ag4r5KBYS.IdoCn3jE1RqOJUpqHnEU7gATkabN1HX3EoafTVL5biYuJ8yJL+3JY3ERZk7Xpa4oQk+w0ygtyyhy0tdr2BEW3NVYc06ZCTRNsaxBCn+CHNhyzDe5LKeHdwkQpUz8yTcXefr5", "9a5fa42ef0f1a22b8f88f1a7b336651adc794a89c17697c16f3c8b6a58fb58c8": "CSXnw/Gtltb2Qpzc.yEdaqNCT+EtaIsPdLG016nUZF0CaOxJ0cNfrkrohBJW9v1RswWxkAk780pHLqMb/fU+Z/TaqsnS9d1mC7xJ9fz7JBqmVfWPtNI6axRK8i6vlntXlVmCimj28U6+pRjcsWcSX", "78bbe87867305dff3bfc7aa8150372c2fba996a940d82077435559b89fa653bb": "SBMy3/uXgKdCZIsh.+ih4gIZNp/iOSq2vcCSk1mlvpCTzSs2p4Go3RC8nYCVm/tItBYCpC6asVUchzJKut2vEUVp6FgE5eIP/BlNiZ3tNJ1WSeRaUGe4nnp94xqfDn2O0tcLh5bjkydqahQHz2DNS", "48f77495ad308768ca18e5d9ac3c78c4fb54943b9fec17b1aa7c625ed8ea5914": "IDgASiBStDeNyYtH.xJuYsXATE1TncerxkVUtczWBonpa33aXSQOhcghvYawC4NismxXrUVmoJ8dBFVwBfvEG5CaULhfn4xX7s7lcCO6xu8PpRjidyQ76Z+Aylcmu0pF9RjLOi1HChBWrlOU58KLPGwa+hpfc4GBUJSDNuoBt", "abb39bd94db395e373fb94371b8ec595030b5b83edcdd358dd98e864533e06c1": "/Cf3LCHfV+wpgQ7w.Qf1MR3VUEs3sdraNPScUzGC9V7BZ7h8mo7W/HoGMOtVaRZdOCtMlfDqowGAN+MFI/kKjWf5GdgR4ld7M4UBjqK6DctlDvXN1GRvMOig9UPyJdHFPW19/u4/pL4cyQ4vfbdIBzGQFvARStIAQ7RZLb7kG", "87cc2541e5a9b31264e3b10b3af67ef1148c8de8f3dadbcc75ce58d2adc57722": "K4qPq1u2ukN07/c8.JRAZnJ/C3It8ppPvtqpfkqizBv9lNNMBR7kCqPdBUDCxiNo0zeLgMx1Kr9oLUiPB40e2GNaD2EQcc47EIuv9C+Besbk+060P0o0qAJfeIEBcGxt1ey8CyWzVb2SeKWrmqXz7", "50be0224a3b18f448fd2f16ac2b3b57f4cb966b3af815569280f73a44e553cd1": "+qSa29s4tNOVcLnU.DsFwtn5tD5OTdX8dFmdAAuZ+iWjemlmbzwufbTUIZ2+xHGrzp3s9llu6UGmBRQ9ioeR9vr6j6C1chCJArllUP6Btk8dfvbyxoU2/t6bYxPBtfdDxBpnFRbnkHACnmIpLuFgwU6bSn8uFUg==", "74dff151e91aef0e33a2610baac433b0334cfdaec0a279bc38c860b0d46e4e79": "OaSmqOlWKz7wmOt9.1G7k8SNipMiG6d5pcBw1aViBO2NykGuh+kmkRBcx/DK/O+i3CLC8DerI5uBscjjPWIvwFagIhg3aRYp+zWNkRUmXv7b5k0O9OBvjXzwhIeYub4GY2NNXwe4XCJUY72dnlwl6j+qi403E", "690b5c203e7c7e19ed84dac8abf8f5b8c97faab2e33f84400dd469766b717d3a": "0BRZ9kuXXJTaBn/Y.1Fu0tqkRfN5I8R3cMihpLkAFDuvrRgSX9bIp+jmo+Jc1HDWX87bjpXsoeO6Cq6Cbmb7Nf/XYfYlkRIsAu6XFVyhWK3oUs4YcHnu607GgUAXFdgY+LTlQESG/I7TG0AOANOjGcqjvLMrBDWSERNk8", "98bd0211df6f0c9362fdc933b49552c3106cab33246ae68810af0fe327d26108": "+RnDHrHSRRaLQQq5.MmmIF5vlSE7NkVJ48HbMhItg1Bmnirv/MWbfG5pa+NTAana7SldB7cQI4JdqEL5Tr+CKqVtYCHPcFBdDR/UE5NsQKUMl+QAcKc2NLMYFqbgbXqgTJrECJNsPYhXei9gPtIOOKIziaTfupsMj/L/W", "3e3e17243061f3dfe34e9d7928fb8e47586f5decb625753caf18c98710d5b894": "jrZU9B+BhaBKvZtQ.hB9nwaL46sMk6LcgPt0/zqdd+OatBrCA0jMhDpnFU4ZypqrRIfrvZiwUlurfZuG4kWvCAyKwv20pwRKRZv6/TWmD53aQ2j5ACYdg4Y+dAUq168xABreNk45qDE9N8iqYKlvvm7JYawbdyl6b1N0D", "92bf81e26630e81d5ecc0933e054697aa0518054790db032bd27d6aeb79d096d": "U6yq34Rdu52R4+wJ.CLFzjAHWIpw/47+mnWPWn6uCXDp/VQgXd8rB7PK18ZR1U8GRE1JxhvsvLq8bxY7dm0skaOhH5mjs1hfxGG+DzOzh0sSYUB3NxLDrNtc7y9KR8YupvKVqYXfuG4p4wAB0WdusFhKMXLUc", "098fa0f7af72184bea3cdcc76476cc87167822f5e503b75fdd5f338afcd4e3cf": "v9xdn0f9oD+q/IIg.3PoYaN79ChsY5+4dsVKPjtt3upHxDxal1ECRnJGMo0tNh6Misgl5B5qxJ7gX57Hf3e+8xqVN1ywaC0qPQ1hVueVRcSnYnHDj1lxDkJ1xxlq+RyfLM6Xabndge2TMEogRsdcSeh5U6eOu", "ab87f5def7588751235ad103bba3b58484d6a3c67ce2dd2422ce4832167beb72": "iRnMfwEnWWmyvJYB.U1UDiUbyosi2fz3Le3qYwzm8aIe8iDyg8HXHBU8K8bM5geKQ5B4+tuFtZ6eSUFflj3H0+Tid6ZxIHQZv2aEw3NzM/9bxEP9aslpD9kVaTq5X3PVJJXproKKeaqT7Q6JYDLc7xEfInzwH", "6b0a4de02e0ac16aed7b180fb2432eb43be51903acae365045ecf39bc81300d2": "18D66kOTy3jUo8lC.jsMVaN9SLh1p54tDGUEF+TJGOMkRX6iF26hIJwSWT4PZNXt5P8kbBf7JTm+GlRhd1O6ODMkMpZp8zHYAiXAk7DZETgdcqfLsuDiclPwDS58iVKTAgEQvEPaQX5m+UIozqR+FRlx/LwrS", "f0c1bd7bbd71acee2040756ce1ac52b455c2f3502ac2da8360f90729827d08a1": "FAry5NIemNB9A6b1.LtHEL9bB+f1y9JYg9537SVD5ZsaUQCCohjjbdl0gJFZu0XnqS//k9MXHsHyPhRhVLq4r3SdjP3SMU+F/mqhahOhj1TbREA2pdTtNiH/AxRpM/v+ukWrd94mKtIKlY8fUFC7ThNCA5gLR5g==", "f7e2947955d972c025c15d3b0cdbb81b7f73fc331abb9c14de1ace65204b2165": "kyYmPOGyw3LmUlY9.vzjW2YwHLDrezfuedccUHL5QL5vBVGORMrSekYCT6FYfjnDdReVdfcaZniUTuTtBunYR4O9YIlmXVNxxps+G1G7C61hkhcV9GnRgfXDroH8IuKLDwW3RoqdMNGELB5fd5a7TBqsBwk24", "574509e37d787f33156498cbf2305b57ad61d4f8d7fe41d9fa50590d89ad2d64": "2YeUXaiwbHwbCFPQ.KOK/wfnIFgH4lQbbT8vJP4Fv8xbcpOGSkooe+wHMpvRxeNtnLj45ZDMcgPRRx+pnAeM/Vj3XY/YBbFgiQP72BBXGGwmisL9NuVB6nq06DY8hUnxypp5Fg/QtG5PYcMFJ2U7uIgVjY96N", "41584657eb512f63a162c2aef3cb6362925124e52a1483556ae2c6fb51099067": "AtEbuEMX8K0GBypn.7JUUpnx5XRurTyz1u+ZSEnHp6g7jPsvFY9cECgq8TS7kx7CbY8/qwfmlh+JDbILFwH4cMXGX75ihvsBrmp03LUlbty3T1H/VWnQ5X1pJL7iPr2U1+qSEKaYWCvbW6WYJa9tPlvED5LYUqAY7TQim/GUh", "df16939fec8aaa684188eee154624bca1e270fdcc4470da4ce981cddc9e81198": "X3VTEnWkjoz26K3J.+EphUw7S+p6RXeW0Vv7kCNEP7o6137VJnkNLChgZjiOQDh9WhJO/sAB++DFPWxQSjoB+uYBluVh7EPOZKnxhZ47mruFWlR+9EtEAJuopzsG0SRr2RPQRtDOAIyIjSk6Ne5yCU6ob8QnApQK1CvCri2Z2", "8ac8d1a960472aa5f955a2793ae84537e85d7150c3fa86c6cf492ac26788d160": "JuM87tjC+juNuKvN.AzZgajJnS909imkQx07J3hmZnsAwf946bPd0lUnPI1aT8Yw2Pgnl0wVg6oaKeWD7bwErjysqlV0GUauDKY2PXSQedpomlB8dFJ1pxQ/2R8ZDu1wQbLPml83fEsFdNa7liy4oxGQXtBV6qM1FA5O1QPz0", "ae95b543b5d461b49b36122ab5bcff319cea7a6a6eacc84bf078d2cee2daee9e": "QiPaylwapz0GwPuy.rGvCX0MzA3urHG8UODkRA0SnmZeetkAwt0XtGyENOBeL49GZ1fK0KUbFAav8I3F2IQxy9UnQbyD4OeCJRemUgyZC8tw2SG/ZAr66v2H/BSJRNr4m+XtsmCP7I5qibL/g9hM3NTpCvUpO", "8fc32f611d75dae6dfcf76774707929c2d39768d17c6d2a911343902608d576e": "0hwVKoY8C+UA26yF.NXT6V9TvNgnJoCtqajaY/KFUzHXj4Z9Rpl6e5cU7egxe09zyb3bT/xNBoJ5jxATUq2SE/Kn9ZxPrneqHm7ClO/WXCIB/PnIO6Lal63o9jpCnd97DvVsA++qih8yecg9IpEXvEvIoNBV0", "a0a5bea7c2f6467c283f2087bf0440bb9a9bdc9e852bdac4f692fb2b71e1b7ad": "gVPkE/5/4ae85kBg.YZADNArz4eZj/41G+RDGOklHgfaM6p6MzVP+FGuqpsbt2uYyGxzVv1OoE8NHKGKZEbAEpjbcKVBFSXm2xtN7dwfSvycfcKLTIx/qYHKZqCfMAwfGuAJGV5jyazPvF7wh8PS7EH9E+Hrm", "9988b4e7a47fcc40c84c31de6c7142d8163dcb03d90bc1d487fc48b0f19c054d": "xsi5TpVOkBTjY0/A.HJQsrOdPldyZQuchi3utnSgPjFPt7s6aYa94P+uFDMnNST0OkqXxAlm1LrwAcjBq3YUyLGvhktXu0FGTLP9k7qNvDNlX/Tr8II91DRuN9U6pQnRY88txC1U2oZIAq+2iN30ZQTZb8PAv", "05fde6d10b752e502c0ad480056ca58df4aac4e0624a0d59a7a596cda0210b40": "25P1AJ18k4AIvwE+.GMtDWjDCu76fLiqJNbAHqeChpZjsmOobQmGD2YH3wikp35j7C7zcElP6Fp7PCdpPGF5V7sDDfsouN2IOK877yO6lhWm9KeySnOodKLJ2NfflPLqG/u8yLTpJBbk8KgI4SIyGuCcb2cts", "f71e3ec27204d07d9a79d826d3b3ade7ea43621534d8d07732bb9e7455aded5f": "+jttxg8lhJroXiI+.DQ1GelxhwWSjrL37V3DYceZStg+362Rk2gdSaJOqDZ7uX6mvqLlt2fNBrNAG36mVkBbVg97X577iF6b3Uk3RWiE280S+19vOKJ9qryFwYIf2DzWuK7ffkxAzGUdaD2J+osGqt2SlnZe1", "96157c0f4d39109c4a4f1074efaefc0cbdc1261d2247c71d7d3bf9634f32e741": "dikwea9q2917CXvM.mDg4ll215xM0qGpGuSw+mRWV/b1E8GfgehdOf0w86whqqmC+1r1hBn49VM7Y3ahPpCluWI59mDfz7KG5NkJZz0c4iLr0BBLDjESP8u++BmueUt82spGmH2FUXck2ujWemMeS9fXiESYJ", "9c79e5f48305dcfa55ebdf95f351ca1d095f1f382869094fd82e45c1e66a58d5": "MOaZ3LlsjrFSnYrE.d5+dO+wKwL4VnKA9eb2jjqF4Oc+mb1VyUr1H/nH4MXfzrT2m2nO5x4KHVbFH5ZmLk8tH3YQP6hwQ4dszSnfY6C5dSWIYP4K7/KqTJiVLy52QCnRnQ8ZQ4v1a6/rlzo9P2PxE+MVXmqF5", "192da40bca6d7fed04b604d4aa62c68eaa1cff5c5bae1f5c2d9d24c61acabc33": "y3dHNw4A/FZgh97A.6v4IpbgSUG3OgixEy/RENO5Uto+5QvufTTdzT64VtC74ejvNALysGUDcuunDNoZN62Qbf/AAZxUTFWR8OqlivF7Smm/KLB+tRNsHuDnX+gdd5+ndtpirwUQ9WGYMzRW+uzReMK/8LpbA", "6607d05bfdcc9863ce01b7a3229e9b145834f04537054d27da0b0d273f7e5062": "VrG25U02lm66c3Jv.vHgfMCed9LoF7+FeBnDg1iFjDhVQkiAwq5SdMa6DB2P+nBWALy0/apzzH+v90dnR3sptvNEWf9AacsIPhUfh/ZDIPjmTu7VPLlcLkeQRVcV0xH0Xy4bUOkUzsGmymnpjNxSt1d9pJVur", "773999521410de756ed74f28b78ebf1a87985f58cbf778390f829ffd2b006bd5": "5wxE29rhC/rMZHSC.X6BMesxmMvLMS5q2blfI4zXE45ExXQIE4uAB5SuEQsnuLAi9iGHhpESqYWQgue+9rZTQSrTv9Gdy+o7rWhkTXCKgVQ5bL9gFg4fas7+sBdh/m+WWGg+5Rgm+SwS23guiMQKtplG1jkC1", "f222b28d96b7316bd170f0e1f004dc628d63947bad117403ed399a13d157d571": "3oiVSJJF9SqFF2Ax.38bmaJagx7+3vUif09FQros6lSemWBZG+GHKd7mTcmL14pHgSkencRAHc137SAzT3QjSu8IaKKPSQrIewjUy8S6rfwZR7LH3B0oEmEAgsQqIIDCol4Esh7vJlFtZsuYbNTRpVut9e1fW", "a0a79543c9f9cb22f9ff29b6811a3ec36483c20534a28d64166e8fa693a03f66": "6NoeVvUVEf24BL/7.1hFGza331TRXCnYLTSGLvUR9vypy+bpYY4/lkD5jI+KxOOyKqDJi5yuXjQ48X/oP38z1dA8xf5YPZGsVVAymMCAXrYERGyJQKJ/Mpf/O9JoFsrV8nruWLu6YfjGjjr9PS5f+NQ54dehlpQ==", "9c323af8f13464f8c2ad5525378eb64348f87f2b7a93067a1717d8b09b185c21": "hZlAWvgLrVG3Po7w.7fyN3WhgbP+cCRjIUnDbGyRldmbwJPE79P5ZpXjQdazrjcB8tqJXoppoUdJJaqFZLOm0l/swf7NsMxefy2p5wZ5KvpylDDJZS5udw8z6Idn3pQzlNkMJlphNgajVnOG0qNG/", "3cf2ec712746042c82435e11c764de97b6b93de4e83c3aeeeca21449e3a6dc13": "1OeV9drxVoyj7Rn1.0y/qJ6eABFDK48BNu4Lm1SO0dIXIQr7qGeu7SARj/HjVqAsouGaaGJqTXQlyBhNFXcXddDPvQE6aWdCXRMzTjC4dD6IFk+Ih8YrAO6PxYHTbjUODLRqktHuR4TixJ7anoQtE", "f52545885e23df7727e604183a3a06eed181feac1c04245c8fba45276257ef8b": "nmBJPoMTiHEfyTQj.3XpmvDl/TVNMcDbwu92i/yGBfKWNTotaBDew/eI7xg4GDbXwkwyshV20XA9vV+YBg+QjPh23PPBTeRS57ZGB/EF7uS5OQhDsPOf6cTnblwN/LP8zfLKsI7gGbxfnOPfouDNQ", "17a75c2192efcba3bad1d7e4d2085ddca695f81e36d7bcdbcc3e80bd99806897": "FxS9lPVCB2yPghun.G2Y12OnmAFPUsxPatPhAPKVCKpHqVdgQa/N8Oxl2CGG9hRNkc+22aB4O7jNQPZQqF3pgtGumNoUxrdGvsNOjjYq8pcNXl1RsNcKyzNF/p3XEiar32n+WPU/C7dESqJnca9Bb", "d7c87b8ab0b6bd93af77bef40d386655fa183c27af6ac908aae9e255d4817de3": "HBT/stP/vu8yf+Ik.iEfDtDdybcdJNJxnLKLtRroa5sk+LxWxzi4HJZ6Nq3xvqIeB2RZ+GE5TOWxUcdcEaaDnKbwglluceeTzl8FqyEPDyDhTnNzzth1WpKJwKuWpqxUhWcqWhhKsfc6NRLHC8Qpd", "cc005859a05f59dceb5b8ac9144a15dd5502c8d37bff72bcc0f234328373f24f": "k45ZZ/z+tAtN5AkC.z0hIgMP5ulRxaXMu1EXJYMQbEs8uSgYn2JveWinVcOrufbowRKVGnDJmMRqW6mlEY5AsSgkUcgE4vxzVg+RLLXLG4BlXijKNIn8n31U4W1vR8ze9jIM49QB72K151stcNPOr", "843fdbcd726fe0e33aa4179c92007ad1e313f899f37a2a61fb910961aa92763a": "g/TE9vAIMVAXZoPl.Qiq3isEM1c/+R/I8LXoYvdp+kAI6BDS308axUVypLViLSlX9SJ50J4VFtj6X4ZfWZORHwfHxLwf38S9Ze6qgRR16zG9D3fHJVhkaUVoRFB37rS9+Ie/aVdXrgikj8eZBEHl0", "5e3dd3a4a2afdb9d54eacc1f13a5a52403a36075498e83ba42f7fefb3b17f551": "rLDELovEKw17V323.W8Gg/JkRGFAAS+bfpxuUsIPF0ELlOASbMME/WmVjzqTJDo2W20HbKKlG8QGgkZfGN+0fUuCOO07zkSViIRQ4b2C/ckogD0jn8Fet3XU5mefe4oi9AMy5CQ5NcNmtXIyWMvNY", "4d6cd2da69a29cf7bc5bf9ecf7d2acac45cd50bb5965afb58ea1b6455fca878e": "ohrE6y6Sx81OK4zU.dQ3U7gmveNC6rFXKheszsMrBF8ZHuN2P+FqMk//jqVNbW7oPr8W96un5KPtmH0bVYzGYKdmK39+LY25U7Aorfz1GcDaPP0YJzuO7gOgAvWptOm/bvA+URELTTsy2JOU8WNWw", "e9dd5fb81937fec4e097180b820d44b82d9156c1215fcae52a374660f680c897": "GFzModDrsETS4WfM.pAXM6i8qkUk9cIi5rbchx+QoAskGpVRiA5O7lNDS6tmQZyE2bQdW3xgqpKDtmwV4vAB0qWbTLTXgvCr+SpcQ1pdQAEPa23kl3Jdd5dHVNadbQdrkJk3jamzg6V2i2dP7/EqJ", "06bc397e5a0a165ad4c73257f20dc08f3db94837834068b56d7a5e535028a512": "agQFtZkXl4bOE5aH.DHeAs4vfLAj1+W7fQbGtLZhYlbu+lJTr2sZ0oOl0UvhYlDeQHGqfAvK3NK1cEPUSgzAwyYTRBBQQo5ck/tevH26Pkyxnc/karFH6pCSppelxqla8OYbYO7N/8gH/onGKGob8", "dfa5680b11d144c0c8783fa0e316af9a3bf1ae2d166602f1339b90e9b5c1558f": "i85PpF4KlAZYBU3J.wLoNTq230JQGVxZTnTZ8pWnjg3VDhGM3xvbwtRkku2bo8Z+/mKBQdXHj3qznbCUqhUptM2A4131p9UG/AylZPs2HKHNHvX/T1Fa+kwT5OfqPE89kdupCCzq6BrrSZMmU4+Dm", "e380c3ebfcb8b16df7957ab4bd327788bd2e4ba90479b7f1f5738acc8dd6904a": "h2JVRwP7d4D636NU.GvD/y2PfIozU924H87axXee6UyCllrIPo0XX9+8r4EkmADFeZnUVo6J4NdxP17EKTf0pruJVwjQGZ55PWIfFXvoPSLlO3V/d1y6+AxlNNo6d7bL8yQ9CJmmzdQchVVrRgUT5", "4c7780bad88b22aa23b57866da74c81db9ae0bb708ff743438746b0e26f13d25": "A/ViHo29ssm2GzuL.fwHCFQwIgMxpV4DHOacsyeR64zQF8t5Jhg0q/fFUUCNmK6bwle1/nVUEYD7+WnIVVNRjilRSEQUMQqPFzZwvz4fGOjw1RIgsyYWejD5JgwKBZuwBUwBC+LGgR6pBqEiKTj2l", "57b06150b531c45d11eeb58831970dc74a097e21b1b1db686cc1db8197411230": "6yR7gFh7ZtBOpn+4.KkKT12noAwK/2OYz0j2G01p9S1DEdYsPIBuzElccnVg3Uw10X4Uoxa2T3hXLFdvQLDkH5E3DnNtrznSjoJ1WS7HINGDJnMXk+5BcMiefRjfA8E5Jr4sSwZ0A682Kq14nznKLjsB1", "eb570aebc606f1031637d69fc334dd2e7adb14de4fae1912434b3fe472912eb2": "LZhK+bdIY0LTmoCY.iw6p9mg1ZD+SXnxdQMiClXifIdlXwiD/ELXDuyKh1HnOD5dRQuNCJa6D2egvAtOHz6UfdkOyQkwdHDdJe4Zywh11BcF5RwmZCArrTQAD5zVmfT4dsPEkJbIa9kfKf5IqQsmF2qwaWkGlKUeAthYCi57d0N04", "c02c96932ad2dea47d37255bceb7a0755350a8caa6bb1300ea8a4ce2efabf013": "bnbJwcX9rfIsJHqd.LJnWaLshpJWTQ4Rw/Ug+OIsWttZu6jWVf2eqQUmMuyhfMVR9+onixo6bpAZCkDCyGefmUHc4qrWZM/2Jm/I9jx1bJ01BA3AnB1cGEwv453rkxn3zZTHCpKYaTNHe7RpHNw2Y", "c82ac1d3381ec1f48d1e0085e2a05aeec1a2ace73c6eb773eb24a586d6e349c0": "BbIfx9t2c9ZCZA+B.fz23UE8JmTJtuTEoc+Mtu08Fsyojy+BXNlySPogkRQvIaUIPgt47zRzLlAiTFQSTdyE0kpmtU5c0V+jP+wmiIXlUHgy7mko2sdP70hZkQz2qPAm0E18ogjI1z9ESc1sG/Fa5", "2fc4f72a1c2ada8708dafca63f6f95751b7a2deae830f35f52ee8a9b78811be4": "9sDdLyAkqG9JLSj3.D2LCsNq7jLaZpNnKTdl6K8/3vCcGh0sPVOEKSi0+KtQhfcgHW8SZ9DWo2LskszQX/iXAvrbFFioOt+TwNK1ZCkwwhgqJsGk03oJSutEBbAovVBLzV2KoRKebGngc2GHZRChN", "ce64bd823b6af3c2fffe6773ad4b3b4e8eb493f60243d0866ce057c693691196": "g0IVc9rc83UegiAI.0xljlGMJrHfkWJFmxaoYHQIy6rTyo3HpVBiV8o+cu4si0/Ree1JMuT6rJpoMUxTtcwXEBIs9VFLKf4chRXOy1l2SmpkI15Cwye1Z3DbR1KhfwyMjMmSAuwfOt1N3IYBwYyBY", "c3f2587768845bd33ee3d006fc665a499caa03f926aed845252baa60cd03ccfd": "i4F+6QHYuXjJDQMu.vqCN5rdO/ez7zmON5wnsqYZCsji4UUlqJTev0JOHatKZN92nckAKzy2U7D8fngDFhSW7G7VsAZWu8zIENjSBmMKoCnL7DhqENhs3dXGe4yuOogb8p6CidKVUjYtmI8T5BCYr", "f6ab44817d64c486be48c7426fa3e465e1a39c41025458da336fb1bd61bef54f": "Ndp16BkaFixqGeH8.aR4EjTwwqlGJj+HoB0VUVg0JrG63PCAPg75eQULI6HfaWmrcxlQMfZCAAwcXCZn1V14NG9HGLW86lzJmKd92wrs1Y/sDMgIPWYum6zw9N7TUDdUY5j5pUiV2WtdRvM4T7PGwfA==", "c9cfcf7c7292d29572f6f0d219123ec9526032d1feda55251d3feefb84bd8192": "NtIADyQ5gZs5EG58.q5Zmg0CBqgrvxMWvjZqjo1GfMaI+zDBAFBOofGUNegyKDhm9r60hvsaj2yAnWnZLwuwcxYCX/niWf6MsyCsMPUK4Js76pYc1OwQiKWchdy+gbCYy405jutr2J43BIlSccgEz", "bcd03c09d9658e80d2ee44e4b3e6042461b2ab8a0c6db1acc24fe3df29dca800": "82X0tYVm+ItRhp1W.A5eYluRmuknL0kCaNdxlE86LghKwSlFeVsXRhp8LR/T7uxecAsXzXiaYJkM6v9TLdn3rqDHBeL8l4hApNigFNQ/HEgu8lcOD3rHkJ6/0GPFjSiehD/BPWwxssY4wwSKI1F9G", "6142e144a10a5a9ed4da66144ff341040bf6e77d3d39dfecb6d1e5be66ca0b20": "xzNFD3GBmN51XDJb.Wcl96Ov+2IKXcxwkMQgdLdu+OrhkNlvvMGnUiU7/lhVrXEJwvFJaVmeiWpLrdOxZhdyvROFJYryCguhx5sgglVO8q3yvSecguwEXHejthjzzd3W+Piq3BXxObxIRkVT4gGLu", "b878d633411dcbcf02a98173dbcaf33a02dd7a80fdc65755954c2cbbad6e6751": "F9WT0BailmPdxrcm.KSnKSrkGwDPYdDBwbNBqLaC435a4gUZFOpDg1HSoiFwwCeQDPbrqhb8cKMTeW1cWVmnR5rf1tXaqHTdMqOWdSnoFNMIbC7R15LOCjF+P6nLDDYtNK4sGwIZfZ+s8r0iNxbOm", "8df737e668b492b7b68b2d67b278aaab5a6fc216bbff247328aa56dd779dc0bf": "56i99js9QdTNcLDm.mEj3kMbX2u+95InlDZwCcn9Wiru6UaAPPRZWbHUr8+95U+ehNf0DGfWwsM6WjvQ+wPkmtAxaFle6iJFPQXNpGBHxGDt5uPqrrKRcoio5TbFAj1yHmDQMQezIneYIRabkSeyz", "eef0a336949212fb93b9242db7c76b164e800c6bf6a602a03fdcf2f3c80f28d8": "k9bg+3CBacBNtJeh.DK6Xt/WNtLBYjpZf+n27RkAbS3e6mji3VJZCSHWdexTSO85+6E2cY+q+dsnV56fwqeuSsG8+YeyVdbTIcZbEQKmjVqZjxO2ij2Iqw2QaNp2UQPS9nC3KgFUu5g+72mcB9czMaaV/TbvO", "e8f1b067f142f4d5e913e77219fc9d37820452f341c1883ad816f870720dcbc3": "l5/gveSyy/xt+qCr.mMLhn9ejAsgz4+RSEFiBJ3zGABQqHDgeWfgIghXMYlUcMV1+/vQQnjmYiGGO29jHzpXG0jslPjS1cDOt9LGWI0BfohuPeQ2J7ezzkNcvXjffxCU6DzRn4ncjFUPKJoDz", "587f98d3cf4b33311faee2d217bb4dbdf47c27a86589d0785ed98bf8555da68e": "vTAQa2ab8SHhoZKL.lOCgRg4/Ac5+XwXcE7QV0hl923tSv6S4WiYxa8GPnP306z1ObfWIfj9dRVMo6GkcBDbix4cTM0ywIW25nm9QX0nQoPMwYqEFadaDLMtdcQztp/31N2HTVyZ5IjZU0VaMuvwPynIS8pictIboRf1OtDP0tQ==", "e1be4ba62d0407b03172e227663ac8cd8929231152928e15eac8a09b315e1011": "D8uYy+GIfT489DiA.TeiqboBcoAjVPx7HhOlds7FvSjIeyu7apHGAWHgPgBJwBJmMduylMxm/kV8nkYCj8J3XgLFQGsyCZYv/pLBNUCIGzszTWuMZw4cs4rZ7P7yoLZb0dOJUigidGgO0Zb4PDDrD"};
+const SCHOOLS = ["고실중학교", "광산중학교", "광주경신중학교", "광주동명중학교", "광주동성여자중학교", "광주동신여자중학교", "광주무진중학교", "광주서광중학교", "광주송원중학교", "광주수피아여자중학교", "광주충장중학교", "광주화정중학교", "광주효광중학교", "남평중학교 다도분교장", "대성여자중학교", "대자중학교", "동아여자중학교", "두암중학교", "문산중학교", "문화중학교", "문흥중학교", "봉선중학교", "상무중학교", "서강중학교", "송광중학교", "수완중학교", "수완하나중학교", "신가중학교", "신광중학교", "신용중학교", "신창중학교", "양산중학교", "옥과중학교", "용두중학교", "용봉중학교", "운리중학교", "운림중학교", "일곡중학교", "조선대학교여자중학교", "주월중학교", "지산중학교", "진남중학교", "첨단중학교", "치평중학교", "풍암중학교", "하남중학교", "효천중학교"];
+
+const $ = id => document.getElementById(id);
+const sel = $("school");
+SCHOOLS.forEach(s => { const o = document.createElement("option"); o.value = o.textContent = s; sel.appendChild(o); });
+
+const norm = s => s.normalize("NFC").replace(/\s+/g, "").toUpperCase();
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function show(cls, html){ const o = $("out"); o.className = "result " + cls; void o.offsetWidth; o.classList.add("show"); o.innerHTML = html; }
+
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const school = sel.value, name = $("name").value, birth = $("birth").value.replace(/\D/g, "");
+  if (!school || !norm(name) || birth.length !== 8) {
+    show("err", "출신 중학교, 이름, 생년월일(숫자 8자리)을 모두 입력해 주세요."); return;
+  }
+  if (!(window.crypto && crypto.subtle)) {
+    show("err", "이 브라우저에서는 조회할 수 없습니다. 최신 브라우저(크롬, 엣지, 사파리 등)에서 https 주소로 접속해 주세요."); return;
+  }
+  const btn = $("btn"); btn.disabled = true; btn.textContent = "조회 중…";
+  try {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(`${norm(school)}|${norm(name)}|${birth}`), "PBKDF2", false, ["deriveBits"]);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2", hash:"SHA-256", salt:b64(SALT), iterations:ITER}, base, 512));
+    const rec = DATA[hex(bits.slice(0, 32))];
+    if (!rec) {
+      show("no", `입력하신 정보와 일치하는 합격자가 없습니다.<br>중학교, 이름, 생년월일을 다시 확인해 주세요.<br><br>${esc(CONTACT).replace("062-610-1600", '<a href="tel:0626101600">062-610-1600</a>')}`);
+      return;
+    }
+    const [iv, ct] = rec.split(".");
+    const key = await crypto.subtle.importKey("raw", bits.slice(32), "AES-GCM", false, ["decrypt"]);
+    const p = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(iv)}, key, b64(ct))));
+    show("ok", `<span class="badge">합격</span>
+      <p class="congrats">${esc(p.n)} 학생, 합격을 축하합니다!</p>
+      <dl><dt>출신 중학교</dt><dd>${esc(p.s)}</dd><dt>접수번호</dt><dd>${esc(p.j)}</dd><dt>응시분류</dt><dd>${esc(p.c)}</dd></dl>
+      ${NOTICE ? `<div class="notice">${NOTICE}</div>` : ""}`);
+  } catch (err) {
+    show("err", "조회 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
+  } finally {
+    btn.disabled = false; btn.textContent = "조회하기";
+  }
+});
+</script>
+</body>
+</html>
